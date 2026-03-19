@@ -1,0 +1,270 @@
+/* Clean Light — Custom reveal.js theme for EDA + NetBox lab */
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;700;900&family=Red+Hat+Mono:wght@400;700&display=swap');
+
+:root {
+  --rh-red: #cc0000;
+  --rh-dark-red: #a30000;
+  --slate-900: #0f172a;
+  --slate-800: #1e293b;
+  --slate-700: #334155;
+  --slate-500: #64748b;
+  --slate-400: #94a3b8;
+  --slate-200: #e2e8f0;
+  --slate-100: #f1f5f9;
+  --slate-50: #f8fafc;
+}
+
+/* ---- Base ---- */
+.reveal {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 32px;
+  color: var(--slate-800);
+}
+
+.reveal .slides {
+  text-align: left;
+}
+
+.reveal .slides section {
+  padding: 40px 60px;
+}
+
+/* ---- Typography ---- */
+.reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+  font-family: 'Red Hat Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--slate-800);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.02em;
+}
+
+.reveal h1 { font-size: 2.4em; font-weight: 900; }
+.reveal h2 { font-size: 1.6em; border-bottom: 3px solid var(--rh-red); padding-bottom: 12px; display: inline-block; }
+.reveal h3 { font-size: 1.2em; }
+
+/* ---- Module tag ---- */
+.module-tag {
+  font-size: 0.5em;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--rh-red);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+/* ---- Lists ---- */
+.reveal ul, .reveal ol {
+  margin-left: 1em;
+}
+
+.reveal li {
+  margin-bottom: 0.4em;
+  line-height: 1.4;
+}
+
+.reveal li::marker {
+  color: var(--rh-red);
+}
+
+/* ---- Code ---- */
+.reveal pre {
+  background: var(--slate-800);
+  border-radius: 8px;
+  padding: 24px 28px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  width: 100%;
+  font-size: 0.55em;
+}
+
+.reveal code {
+  font-family: 'Red Hat Mono', 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+.reveal pre code {
+  color: var(--slate-200);
+  line-height: 1.6;
+}
+
+.reveal p code, .reveal li code {
+  background: var(--slate-100);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.85em;
+  color: var(--rh-dark-red);
+}
+
+/* ---- Title slide ---- */
+section.title-slide {
+  text-align: center !important;
+}
+
+section.title-slide::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--rh-red);
+}
+
+section.title-slide h1 {
+  border-bottom: none;
+  margin-bottom: 8px;
+}
+
+section.title-slide .subtitle {
+  font-size: 0.7em;
+  color: var(--slate-500);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 40px;
+}
+
+section.title-slide .presenter {
+  font-size: 0.5em;
+  color: var(--slate-400);
+}
+
+/* ---- Demo cue slide ---- */
+section.demo-slide {
+  background: var(--slate-800) !important;
+  text-align: center !important;
+}
+
+section.demo-slide::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--rh-red);
+}
+
+section.demo-slide h2 {
+  color: var(--slate-50) !important;
+  font-size: 2.5em;
+  border-bottom: none;
+  letter-spacing: 4px;
+}
+
+section.demo-slide .module-tag {
+  color: var(--rh-red);
+}
+
+section.demo-slide p {
+  color: var(--slate-400);
+  font-size: 0.7em;
+}
+
+/* ---- Concept comparison ---- */
+.concept-grid {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.concept-box {
+  flex: 1;
+  background: var(--slate-50);
+  border-left: 4px solid var(--rh-red);
+  border-radius: 0 8px 8px 0;
+  padding: 24px 28px;
+}
+
+.concept-box h3 {
+  font-size: 0.8em;
+  color: var(--rh-red);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  border-bottom: none;
+}
+
+.concept-box p, .concept-box ul {
+  font-size: 0.7em;
+  color: var(--slate-700);
+}
+
+/* ---- Flow diagram ---- */
+.flow-diagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 30px 0;
+}
+
+.flow-box {
+  background: var(--slate-50);
+  border: 2px solid var(--slate-200);
+  border-radius: 10px;
+  padding: 18px 24px;
+  text-align: center;
+  min-width: 140px;
+}
+
+.flow-box.highlight {
+  border-color: var(--rh-red);
+  background: #fef2f2;
+}
+
+.flow-box h4 {
+  font-size: 0.65em;
+  margin-bottom: 4px;
+  border-bottom: none;
+}
+
+.flow-box p {
+  font-size: 0.5em;
+  color: var(--slate-500);
+  margin: 0;
+}
+
+.flow-arrow {
+  font-size: 1.5em;
+  color: var(--rh-red);
+  font-weight: 700;
+}
+
+/* ---- Takeaway slide ---- */
+section.takeaway-slide {
+  text-align: center !important;
+}
+
+section.takeaway-slide ul {
+  list-style: none;
+  text-align: left;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+section.takeaway-slide li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--slate-100);
+  font-size: 0.85em;
+}
+
+section.takeaway-slide li::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: var(--rh-red);
+  border-radius: 50%;
+  margin-right: 16px;
+}
+
+/* ---- Images ---- */
+.reveal img {
+  border: none;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  border-radius: 8px;
+}
+
+/* ---- Footer / branding ---- */
+.reveal .slide-number {
+  color: var(--slate-400);
+  font-size: 14px;
+}
