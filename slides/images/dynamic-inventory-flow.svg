@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 200">
+  <style>
+    .box { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 2; rx: 10; }
+    .box-hl { fill: #fef2f2; stroke: #cc0000; stroke-width: 2; rx: 10; }
+    .label { font-family: 'Red Hat Display', sans-serif; font-size: 14px; fill: #1e293b; font-weight: 700; text-anchor: middle; }
+    .sublabel { font-family: 'Red Hat Display', sans-serif; font-size: 11px; fill: #64748b; text-anchor: middle; }
+    .arrow { fill: #cc0000; font-family: sans-serif; font-size: 24px; font-weight: 700; }
+  </style>
+  <rect class="box" x="10" y="50" width="180" height="100"/>
+  <text class="label" x="100" y="90">NetBox</text>
+  <text class="sublabel" x="100" y="115">Devices, Sites, Roles</text>
+  <text class="arrow" x="205" y="110">→</text>
+  <rect class="box-hl" x="240" y="50" width="180" height="100"/>
+  <text class="label" x="330" y="90">Inventory Plugin</text>
+  <text class="sublabel" x="330" y="115">nb_inventory</text>
+  <text class="arrow" x="435" y="110">→</text>
+  <rect class="box" x="470" y="50" width="180" height="100"/>
+  <text class="label" x="560" y="90">AAP Inventory</text>
+  <text class="sublabel" x="560" y="115">Auto-synced</text>
+  <text class="arrow" x="665" y="110">→</text>
+  <rect class="box" x="700" y="50" width="180" height="100"/>
+  <text class="label" x="790" y="90">Hosts</text>
+  <text class="sublabel" x="790" y="115">Grouped by role/site</text>
+</svg>
