@@ -1,0 +1,264 @@
+= Event-Driven Ansible
+:revealjsdir: reveal.js
+:revealjs_theme: white
+:customcss: theme/clean-light.css
+:revealjs_hash: true
+:revealjs_width: 1920
+:revealjs_height: 1080
+:revealjs_slideNumber: true
+:source-highlighter: highlight.js
+:icons: font
+:imagesdir: images
+
+[role="title-slide"]
+== Event-Driven Ansible
+
+[.subtitle]
+NetBox as a Network Source of Truth
+
+[.presenter]
+Your Name · Red Hat · 2026
+
+== Agenda
+
+* *Module 1* — Network Automation and Sources of Truth
+* *Module 2* — AAP Dynamic Inventory
+* *Module 3* — Event-Driven Ansible: Automation Decisions
+* *Module 4* — Event-Driven Ansible Rulebooks
+* *Module 5* — Event-Driven Ansible Playbooks
+* *Module 6* — Event-Driven Ansible Workflows
+* *Module 7* — Event-Driven Ansible and NetBox in Action
+
+== Lab Environment
+
+image::lab-architecture.svg[Lab Architecture,width=85%]
+
+[.module-tag]
+Six components working together
+
+* *control* — AAP 2.5 (Automation Controller + EDA Controller)
+* *netbox* — Network Source of Truth (Docker, port 8000)
+* *cisco / cisco2* — Cisco C8000v virtual routers
+* *gitea* — Git server with pre-loaded repositories
+
+// ============================================================
+// MODULE 1: Network Automation and Sources of Truth
+// ============================================================
+
+[.module-tag]
+== Module 01
+
+=== Why Network Automation?
+
+* Networks are growing in scale and complexity
+* Manual configuration is slow, error-prone, and doesn't scale
+* Configuration drift is inevitable without automation
+* *The goal:* consistent, repeatable, auditable network changes
+
+== What is a Source of Truth?
+
+[.module-tag]
+Module 01
+
+++++
+<div class="concept-grid">
+  <div class="concept-box">
+    <h3>Without SoT</h3>
+    <p>Spreadsheets, tribal knowledge, outdated documentation. Every engineer has a different view of the network state.</p>
+  </div>
+  <div class="concept-box">
+    <h3>With SoT</h3>
+    <p>One authoritative system declares the intended network state. Automation reads from it, enforces it, and reports back.</p>
+  </div>
+</div>
+++++
+
+== NetBox: Your Network Source of Truth
+
+[.module-tag]
+Module 01
+
+* Open-source network modeling and documentation tool
+* Tracks: *devices, interfaces, IP addresses, VLANs, sites, roles*
+* API-first design — built for automation integration
+* Config Contexts store reusable configuration data (NTP, banners, etc.)
+* Custom Fields extend device data (ansible_host, ansible_port)
+
+== AAP 2.5: The Unified Platform
+
+[.module-tag]
+Module 01
+
+* Ansible Automation Platform 2.5 unifies all components in one UI
+* *Automation Execution* — Automation Controller (playbooks, job templates)
+* *Automation Decisions* — Event-Driven Ansible (rulebooks, event sources)
+* Built-in quick start guides and interactive tutorials
+
+[%notitle,role="demo-slide"]
+== Demo
+
+[.module-tag]
+Module 01
+
+LIVE DEMO
+
+Explore the AAP 2.5 Dashboard
+
+// ============================================================
+// MODULE 2: AAP Dynamic Inventory
+// ============================================================
+
+== Static vs Dynamic Inventory
+
+[.module-tag]
+Module 02
+
+++++
+<div class="concept-grid">
+  <div class="concept-box">
+    <h3>Static Inventory</h3>
+    <p>Manually maintained host lists. Must be updated every time infrastructure changes. Falls out of sync quickly.</p>
+  </div>
+  <div class="concept-box">
+    <h3>Dynamic Inventory</h3>
+    <p>Queries a source of truth at runtime. Always current. Hosts are discovered, not declared.</p>
+  </div>
+</div>
+++++
+
+== How Dynamic Inventory Works
+
+[.module-tag]
+Module 02
+
+image::dynamic-inventory-flow.svg[Dynamic Inventory Flow,width=90%]
+
+* NetBox holds device data (hosts, platforms, sites, roles)
+* `netbox.netbox.nb_inventory` plugin queries the NetBox API
+* AAP synchronizes inventory automatically
+* Hosts appear grouped by platform, role, and site
+
+== NetBox Inventory Plugin
+
+[.module-tag]
+Module 02
+
+[source,yaml]
+----
+plugin: netbox.netbox.nb_inventory
+group_by:
+  - platforms
+  - device_roles
+  - sites
+compose:
+  ansible_network_os: platform.name
+  ansible_host: custom_fields.host
+  ansible_port: custom_fields.port
+----
+
+* Groups devices automatically by platform, role, and site
+* `compose` maps NetBox fields to Ansible variables
+* Custom Fields bridge NetBox data with Ansible connectivity
+
+== Credential Integration
+
+[.module-tag]
+Module 02
+
+* Custom Credential Type injects `NETBOX_API` and `NETBOX_TOKEN`
+* Credentials are stored securely in AAP — never in code
+* Inventory source references the credential at sync time
+
+[%notitle,role="demo-slide"]
+== Demo
+
+[.module-tag]
+Module 02
+
+LIVE DEMO
+
+Configure a NetBox Dynamic Inventory
+
+// ============================================================
+// MODULE 3: Event-Driven Ansible — Automation Decisions
+// ============================================================
+
+== The Event-Driven Paradigm
+
+[.module-tag]
+Module 03
+
+++++
+<div class="flow-diagram">
+  <div class="flow-box"><h4>Event</h4><p>Something happens</p></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box highlight"><h4>Condition</h4><p>Does it match?</p></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box"><h4>Action</h4><p>Run automation</p></div>
+</div>
+++++
+
+* Events come from any source: webhooks, logs, monitoring, cloud APIs
+* Conditions filter events to match specific criteria
+* Actions trigger automation — job templates, workflows, or scripts
+
+== Traditional vs Event-Driven
+
+[.module-tag]
+Module 03
+
+++++
+<div class="concept-grid">
+  <div class="concept-box">
+    <h3>Traditional</h3>
+    <p>Scheduled runs. Poll for changes. Human triggers playbooks. Reactive and delayed. Minutes to hours of lag.</p>
+  </div>
+  <div class="concept-box">
+    <h3>Event-Driven</h3>
+    <p>Changes trigger automation instantly. No polling. Self-healing infrastructure. Proactive. Seconds of lag.</p>
+  </div>
+</div>
+++++
+
+== EDA Resources in AAP
+
+[.module-tag]
+Module 03
+
+* *Decision Environments* — container images with event source plugins
+** Default DE: `ansible.eda` collection
+** NetOps DE: custom-built with network event sources
+* *Credentials* — authenticate EDA with Automation Controller
+* *Projects* — Git repos containing rulebooks
+
+== When to Use EDA
+
+[.module-tag]
+Module 03
+
+[cols="50%,50%"]
+|===
+| *Use EDA when...* | *Use traditional when...*
+
+| Changes need immediate response
+| Tasks run on a predictable schedule
+
+| Events come from external systems
+| Automation is human-initiated
+
+| You want self-healing infrastructure
+| Complex orchestration with approval gates
+
+| Scale requires faster-than-human response
+| One-time or ad-hoc tasks
+|===
+
+[%notitle,role="demo-slide"]
+== Demo
+
+[.module-tag]
+Module 03
+
+LIVE DEMO
+
+Explore EDA Resources in AAP
