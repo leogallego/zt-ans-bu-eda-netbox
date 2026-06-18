@@ -1,0 +1,580 @@
+= Event-Driven Ansible
+:revealjsdir: reveal.js
+:revealjs_theme: white
+:customcss: theme/clean-light.css
+:revealjs_hash: true
+:revealjs_width: 1920
+:revealjs_height: 1080
+:revealjs_slideNumber: true
+:source-highlighter: highlight.js
+:icons: font
+:imagesdir: images
+
+[role="title-slide"]
+== Event-Driven Ansible
+
+[.subtitle]
+NetBox as a Network Source of Truth
+
+[.presenter]
+Your Name · Red Hat · 2026
+
+== Agenda
+
+* *Module 1* — Network Automation and Sources of Truth
+* *Module 2* — AAP Dynamic Inventory
+* *Module 3* — Event-Driven Ansible: Automation Decisions
+* *Module 4* — Event-Driven Ansible Rulebooks
+* *Module 5* — Event-Driven Ansible Playbooks
+* *Module 6* — Event-Driven Ansible Workflows
+* *Module 7* — Event-Driven Ansible and NetBox in Action
+
+== Lab Environment
+
+image::lab-architecture.svg[Lab Architecture,width=85%]
+
+[.module-tag]
+Six components working together
+
+* *control* — AAP 2.5 (Automation Controller + EDA Controller)
+* *netbox* — Network Source of Truth (Docker, port 8000)
+* *cisco / cisco2* — Cisco C8000v virtual routers
+* *gitea* — Git server with pre-loaded repositories
+
+// ============================================================
+// MODULE 1: Network Automation and Sources of Truth
+// ============================================================
+
+[.module-tag]
+== Module 01
+
+=== Why Network Automation?
+
+* Networks are growing in scale and complexity
+* Manual configuration is slow, error-prone, and doesn't scale
+* Configuration drift is inevitable without automation
+* *The goal:* consistent, repeatable, auditable network changes
+
+== What is a Source of Truth?
+
+[.module-tag]
+Module 01
+
+++++
+<div class="concept-grid">
+  <div class="concept-box">
+    <h3>Without SoT</h3>
+    <p>Spreadsheets, tribal knowledge, outdated documentation. Every engineer has a different view of the network state.</p>
+  </div>
+  <div class="concept-box">
+    <h3>With SoT</h3>
+    <p>One authoritative system declares the intended network state. Automation reads from it, enforces it, and reports back.</p>
+  </div>
+</div>
+++++
+
+== NetBox: Your Network Source of Truth
+
+[.module-tag]
+Module 01
+
+* Open-source network modeling and documentation tool
+* Tracks: *devices, interfaces, IP addresses, VLANs, sites, roles*
+* API-first design — built for automation integration
+* Config Contexts store reusable configuration data (NTP, banners, etc.)
+* Custom Fields extend device data (ansible_host, ansible_port)
+
+== AAP 2.5: The Unified Platform
+
+[.module-tag]
+Module 01
+
+* Ansible Automation Platform 2.5 unifies all components in one UI
+* *Automation Execution* — Automation Controller (playbooks, job templates)
+* *Automation Decisions* — Event-Driven Ansible (rulebooks, event sources)
+* Built-in quick start guides and interactive tutorials
+
+[%notitle,role="demo-slide"]
+== Demo
+
+[.module-tag]
+Module 01
+
+LIVE DEMO
+
+Explore the AAP 2.5 Dashboard
+
+// ============================================================
+// MODULE 2: AAP Dynamic Inventory
+// ============================================================
+
+== Static vs Dynamic Inventory
+
+[.module-tag]
+Module 02
+
+++++
+<div class="concept-grid">
+  <div class="concept-box">
+    <h3>Static Inventory</h3>
+    <p>Manually maintained host lists. Must be updated every time infrastructure changes. Falls out of sync quickly.</p>
+  </div>
+  <div class="concept-box">
+    <h3>Dynamic Inventory</h3>
+    <p>Queries a source of truth at runtime. Always current. Hosts are discovered, not declared.</p>
+  </div>
+</div>
+++++
+
+== How Dynamic Inventory Works
+
+[.module-tag]
+Module 02
+
+image::dynamic-inventory-flow.svg[Dynamic Inventory Flow,width=90%]
+
+* NetBox holds device data (hosts, platforms, sites, roles)
+* `netbox.netbox.nb_inventory` plugin queries the NetBox API
+* AAP synchronizes inventory automatically
+* Hosts appear grouped by platform, role, and site
+
+== NetBox Inventory Plugin
+
+[.module-tag]
+Module 02
+
+[source,yaml]
+----
+plugin: netbox.netbox.nb_inventory
+group_by:
+  - platforms
+  - device_roles
+  - sites
+compose:
+  ansible_network_os: platform.name
+  ansible_host: custom_fields.host
+  ansible_port: custom_fields.port
+----
+
+* Groups devices automatically by platform, role, and site
+* `compose` maps NetBox fields to Ansible variables
+* Custom Fields bridge NetBox data with Ansible connectivity
+
+== Credential Integration
+
+[.module-tag]
+Module 02
+
+* Custom Credential Type injects `NETBOX_API` and `NETBOX_TOKEN`
+* Credentials are stored securely in AAP — never in code
+* Inventory source references the credential at sync time
+
+[%notitle,role="demo-slide"]
+== Demo
+
+[.module-tag]
+Module 02
+
+LIVE DEMO
+
+Configure a NetBox Dynamic Inventory
+
+// ============================================================
+// MODULE 3: Event-Driven Ansible — Automation Decisions
+// ============================================================
+
+== The Event-Driven Paradigm
+
+[.module-tag]
+Module 03
+
+++++
+<div class="flow-diagram">
+  <div class="flow-box"><h4>Event</h4><p>Something happens</p></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box highlight"><h4>Condition</h4><p>Does it match?</p></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box"><h4>Action</h4><p>Run automation</p></div>
+</div>
+++++
+
+* Events come from any source: webhooks, logs, monitoring, cloud APIs
+* Conditions filter events to match specific criteria
+* Actions trigger automation — job templates, workflows, or scripts
+
+== Traditional vs Event-Driven
+
+[.module-tag]
+Module 03
+
+++++
+<div class="concept-grid">
+  <div class="concept-box">
+    <h3>Traditional</h3>
+    <p>Scheduled runs. Poll for changes. Human triggers playbooks. Reactive and delayed. Minutes to hours of lag.</p>
+  </div>
+  <div class="concept-box">
+    <h3>Event-Driven</h3>
+    <p>Changes trigger automation instantly. No polling. Self-healing infrastructure. Proactive. Seconds of lag.</p>
+  </div>
+</div>
+++++
+
+== EDA Resources in AAP
+
+[.module-tag]
+Module 03
+
+* *Decision Environments* — container images with event source plugins
+** Default DE: `ansible.eda` collection
+** NetOps DE: custom-built with network event sources
+* *Credentials* — authenticate EDA with Automation Controller
+* *Projects* — Git repos containing rulebooks
+
+== When to Use EDA
+
+[.module-tag]
+Module 03
+
+[cols="50%,50%"]
+|===
+| *Use EDA when...* | *Use traditional when...*
+
+| Changes need immediate response
+| Tasks run on a predictable schedule
+
+| Events come from external systems
+| Automation is human-initiated
+
+| You want self-healing infrastructure
+| Complex orchestration with approval gates
+
+| Scale requires faster-than-human response
+| One-time or ad-hoc tasks
+|===
+
+[%notitle,role="demo-slide"]
+== Demo
+
+[.module-tag]
+Module 03
+
+LIVE DEMO
+
+Explore EDA Resources in AAP
+
+// ============================================================
+// MODULE 4: Event-Driven Ansible Rulebooks
+// ============================================================
+
+== Rulebook Anatomy
+
+[.module-tag]
+Module 04
+
+* A rulebook defines *what to listen for* and *what to do about it*
+* Three building blocks:
+
+++++
+<div class="flow-diagram">
+  <div class="flow-box"><h4>Sources</h4><p>Where events come from</p></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box highlight"><h4>Rules</h4><p>Conditions to match</p></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box"><h4>Actions</h4><p>What to execute</p></div>
+</div>
+++++
+
+== NetBox Webhook Integration
+
+[.module-tag]
+Module 04
+
+image::eda-flow.svg[EDA Flow,width=90%]
+
+* NetBox sends webhooks when objects are created, updated, or deleted
+* EDA Controller listens via `ansible.eda.webhook` source plugin
+* Webhook payload contains the event type and object data
+* Rulebook conditions inspect the payload to determine the action
+
+== Rulebook Syntax
+
+[.module-tag]
+Module 04
+
+[source,yaml]
+----
+---
+- name: Listen for NetBox events
+  hosts: all
+  sources:
+    - ansible.eda.webhook:
+        host: 0.0.0.0
+        port: 5001
+  rules:
+    - name: NTP servers updated
+      condition: >-
+        event.payload.data.name == "ntp_servers" and
+        event.payload.event == "updated"
+      action:
+        run_job_template:
+          name: Configure NTP Servers
+          organization: Default
+----
+
+== Five Rules, One Rulebook
+
+[.module-tag]
+Module 04
+
+[cols="40%,30%,30%"]
+|===
+| *Rule* | *Trigger* | *Action*
+
+| NTP updated | Config Context "ntp_servers" changed | Configure NTP Servers
+| VLAN created | New VLAN added | Configure VLANs
+| VLAN deleted | VLAN removed | Configure VLANs
+| Banner updated | Config Context "login_banner" changed | Configure Login Banner
+| New device | Device created | Provision New Device Workflow
+|===
+
+[%notitle,role="demo-slide"]
+== Demo
+
+[.module-tag]
+Module 04
+
+LIVE DEMO
+
+Create a Rulebook Activation
+
+// ============================================================
+// MODULE 5: Event-Driven Ansible Playbooks
+// ============================================================
+
+== How EDA Triggers Playbooks
+
+[.module-tag]
+Module 05
+
+++++
+<div class="flow-diagram">
+  <div class="flow-box"><h4>Event Source</h4><p>Detects change</p></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box highlight"><h4>Rulebook</h4><p>Matches condition</p></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-box"><h4>Job Template</h4><p>Executes playbook</p></div>
+</div>
+++++
+
+* EDA doesn't run playbooks directly — it triggers *Job Templates*
+* Job Templates are pre-configured in Automation Controller
+* The `run_job_template` action references templates *by exact name*
+
+== The Naming Contract
+
+[.module-tag]
+Module 05
+
+* Rulebook action: `run_job_template: name: "Configure NTP Servers"`
+* Job Template must be named *exactly* `Configure NTP Servers`
+* *One typo = silent failure* — the rulebook fires but nothing executes
+* Treat template names as an API contract between EDA and Controller
+
+== Designing Playbooks for EDA
+
+[.module-tag]
+Module 05
+
+* *Idempotent always* — EDA may fire the same event multiple times
+* *Fast execution* — events queue up; slow playbooks create bottlenecks
+* *Minimal scope* — do one thing well; let workflows compose larger tasks
+* *Dynamic data* — pull config from NetBox (Config Contexts, Custom Fields) at runtime
+
+== Job Templates in This Lab
+
+[.module-tag]
+Module 05
+
+* *Configure NTP Servers* — pushes NTP config from Config Context data
+* *Configure Login Banner* — updates device login banners
+* *Configure VLANs* — creates or removes VLANs on network devices
+* *Provision New Device Workflow* — full onboarding for new devices
+
+Each template uses the *NetBox Dynamic Inventory* as its host source.
+
+[%notitle,role="demo-slide"]
+== Demo
+
+[.module-tag]
+Module 05
+
+LIVE DEMO
+
+Review Job Templates for EDA
+
+// ============================================================
+// MODULE 6: Event-Driven Ansible — New Device Workflow
+// ============================================================
+
+== Zero-Touch Provisioning
+
+[.module-tag]
+Module 06
+
+++++
+<div class="concept-grid">
+  <div class="concept-box">
+    <h3>Manual Onboarding</h3>
+    <p>Add device to inventory. SSH in. Configure NTP. Set banners. Update documentation. Repeat for every device. Hours of work.</p>
+  </div>
+  <div class="concept-box">
+    <h3>Zero-Touch</h3>
+    <p>Add device to NetBox. Walk away. EDA detects the event, triggers a workflow, and the device is fully configured. Minutes.</p>
+  </div>
+</div>
+++++
+
+== The New Device Workflow
+
+[.module-tag]
+Module 06
+
+image::e2e-workflow.svg[End-to-End Workflow,width=95%]
+
+* Triggered by the "New Device Added" rulebook rule
+* Launches the *Provision New Device Workflow* in AAP
+
+== Parallel Execution
+
+[.module-tag]
+Module 06
+
+* The workflow runs *two job templates in parallel*:
+** *Configure NTP Servers* — applies NTP settings from Config Context
+** *Configure Login Banner* — sets device banner from Config Context
+* Parallel execution cuts provisioning time in half
+* *Workflow Visualizer* shows real-time progress of each branch
+
+== All Components Working Together
+
+[.module-tag]
+Module 06
+
+. *NetBox* — stores the device with role, type, site, custom fields
+. *Webhook* — fires on device creation
+. *EDA Controller* — matches the "new_device" rule
+. *AAP Controller* — launches the provision workflow
+. *Dynamic Inventory* — automatically includes the new device
+. *Job Templates* — configure NTP and banner on the device
+
+[%notitle,role="demo-slide"]
+== Demo
+
+[.module-tag]
+Module 06
+
+LIVE DEMO
+
+Launch the Provision Workflow and Watch It Execute
+
+// ============================================================
+// MODULE 7: Event-Driven Ansible and NetBox in Action
+// ============================================================
+
+== Connecting NetBox to EDA
+
+[.module-tag]
+Module 07
+
+* *Webhooks* — NetBox sends HTTP POST on object changes
+* *Event Rules* — define which object types trigger webhooks
+* Three event rules in this lab:
+** `ntp_servers` — Config Context updates
+** `login_banner` — Config Context updates
+** `new_device` — Device creation
+
+== The Complete Picture
+
+[.module-tag]
+Module 07
+
+image::e2e-workflow.svg[End-to-End Workflow,width=95%]
+
+== Scenario: Update NTP Servers
+
+[.module-tag]
+Module 07
+
+. Edit NTP Config Context in NetBox — add a new NTP server
+. NetBox fires webhook to EDA Controller
+. Rulebook matches `ntp_servers` condition
+. `Configure NTP Servers` job template launches
+. All devices receive the updated NTP configuration
+. *Total time: seconds, not hours*
+
+== Scenario: Add a New Device
+
+[.module-tag]
+Module 07
+
+. Create device `cat2` in NetBox with role, type, site, platform
+. NetBox fires webhook — device created event
+. Rulebook matches `new_device` condition
+. `Provision New Device Workflow` launches (NTP + Banner in parallel)
+. Device appears in dynamic inventory automatically
+. *Zero-touch provisioning — no human intervention*
+
+== Real-World Use Cases
+
+[.module-tag]
+Module 07
+
+* *Network compliance* — drift detected → auto-remediate
+* *Capacity management* — threshold crossed → scale infrastructure
+* *Security response* — threat detected → isolate and notify
+* *Change management* — approved change in SoT → auto-deploy
+* *Incident response* — monitoring alert → run diagnostic playbook
+
+[%notitle,role="demo-slide"]
+== Demo
+
+[.module-tag]
+Module 07
+
+LIVE DEMO
+
+End-to-End: NetBox Change to Device Configuration
+
+// ============================================================
+// WRAP-UP
+// ============================================================
+
+[role="takeaway-slide"]
+== Key Takeaways
+
+* NetBox is your network source of truth — the single place that declares intended state
+* Dynamic inventory keeps AAP in sync without manual host management
+* Event-Driven Ansible reacts to changes in real time — no polling, no delays
+* Rulebooks are the bridge between events and automation actions
+* Zero-touch provisioning is achievable today with AAP + EDA + NetBox
+
+== Resources
+
+[.module-tag]
+Next Steps
+
+* https://docs.ansible.com/automation-controller/[Ansible Automation Platform Documentation]
+* https://docs.netbox.dev/[NetBox Documentation]
+* https://ansible.readthedocs.io/projects/rulebook/[EDA Rulebook Reference]
+* https://galaxy.ansible.com/ui/repo/published/netbox/netbox/[NetBox Ansible Collection]
+* https://redhat-cop.github.io/automation-good-practices/[Red Hat CoP Good Practices]
+
+[role="title-slide"]
+== Thank You
+
+[.subtitle]
+Questions?
+
+[.presenter]
+Your Name · Red Hat · 2026

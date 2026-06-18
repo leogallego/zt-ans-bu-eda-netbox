@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220">
+  <style>
+    .box { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 2; rx: 10; }
+    .box-hl { fill: #fef2f2; stroke: #cc0000; stroke-width: 2; rx: 10; }
+    .label { font-family: 'Red Hat Display', sans-serif; font-size: 13px; fill: #1e293b; font-weight: 700; text-anchor: middle; }
+    .sublabel { font-family: 'Red Hat Display', sans-serif; font-size: 10px; fill: #64748b; text-anchor: middle; }
+    .arrow { fill: #cc0000; font-family: sans-serif; font-size: 22px; font-weight: 700; }
+  </style>
+  <rect class="box" x="10" y="60" width="150" height="90"/>
+  <text class="label" x="85" y="95">NetBox</text>
+  <text class="sublabel" x="85" y="118">Webhook event</text>
+  <text class="arrow" x="172" y="112">→</text>
+  <rect class="box-hl" x="200" y="60" width="150" height="90"/>
+  <text class="label" x="275" y="95">EDA Controller</text>
+  <text class="sublabel" x="275" y="118">Rulebook match</text>
+  <text class="arrow" x="362" y="112">→</text>
+  <rect class="box" x="390" y="60" width="150" height="90"/>
+  <text class="label" x="465" y="95">AAP Controller</text>
+  <text class="sublabel" x="465" y="118">Launch job</text>
+  <text class="arrow" x="552" y="112">→</text>
+  <rect class="box" x="580" y="60" width="150" height="90"/>
+  <text class="label" x="655" y="95">Job Template</text>
+  <text class="sublabel" x="655" y="118">Run playbook</text>
+  <text class="arrow" x="742" y="112">→</text>
+  <rect class="box" x="770" y="60" width="120" height="90"/>
+  <text class="label" x="830" y="95">Device</text>
+  <text class="sublabel" x="830" y="118">Configured</text>
+</svg>
